@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import Checkout from "./Checkout";
 import OrderConfirmation from "./OrderConfirmation";
 
@@ -10,6 +11,7 @@ const products = [
     description: "Strong and rich coffee flavor.",
     price: 2.5,
     image: "/images/espresso.jfif",
+    translationKey: "espresso",
   },
   {
     id: 2,
@@ -17,6 +19,7 @@ const products = [
     description: "Espresso with creamy milk foam.",
     price: 3.5,
     image: "/images/cappuccino.jfif",
+    translationKey: "cappuccino",
   },
   {
     id: 3,
@@ -24,6 +27,7 @@ const products = [
     description: "Smooth coffee with steamed milk.",
     price: 4,
     image: "/images/latte.jfif",
+    translationKey: "latte",
   },
   {
     id: 4,
@@ -31,6 +35,7 @@ const products = [
     description: "Coffee mixed with rich chocolate.",
     price: 4.5,
     image: "/images/mocha.jfif",
+    translationKey: "mocha",
   },
   {
     id: 5,
@@ -38,10 +43,14 @@ const products = [
     description: "Strong black coffee with hot water.",
     price: 3,
     image: "/images/americano.webp",
+    translationKey: "americano",
   },
 ];
 
 function Menu() {
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language.startsWith("ar");
+
   const [cart, setCart] = useState([]);
   const [orderConfirmation, setOrderConfirmation] = useState(null);
 
@@ -66,7 +75,7 @@ function Menu() {
     });
   };
 
-  // Update product quantity
+  // Update quantity
   const updateQuantity = (productId, amount) => {
     setCart((prevCart) =>
       prevCart
@@ -79,20 +88,20 @@ function Menu() {
     );
   };
 
-  // Remove product from cart
+  // Remove product
   const removeFromCart = (productId) => {
     setCart((prevCart) =>
       prevCart.filter((item) => item.id !== productId)
     );
   };
 
-  // Calculate total products
+  // Total products
   const totalProducts = cart.reduce(
     (sum, item) => sum + item.quantity,
     0
   );
 
-  // Calculate total price
+  // Total price
   const total = cart
     .reduce(
       (sum, item) => sum + item.price * item.quantity,
@@ -115,6 +124,7 @@ function Menu() {
   return (
     <section
       id="menu"
+      dir={isArabic ? "rtl" : "ltr"}
       className="bg-[#F8F5F0] py-24 px-8 md:px-20"
     >
       {/* Order Confirmation */}
@@ -128,21 +138,21 @@ function Menu() {
       {/* Shopping Cart */}
       <div className="max-w-2xl mx-auto mb-20">
         <h3 className="text-3xl font-bold text-[#4B2E24] text-center">
-          Your Cart 🛒
+          {t("cart")}
         </h3>
 
         <p className="text-gray-600 text-center mt-3">
-          Products: {totalProducts}
+          {t("products")}: {totalProducts}
         </p>
 
         <p className="text-[#C58B55] font-bold text-center mt-2 text-2xl">
-          Total: ${total}
+          {t("total")}: ${total}
         </p>
 
         <div className="mt-8">
           {cart.length === 0 ? (
             <p className="text-center text-gray-400">
-              Your cart is empty.
+              {t("emptyCart")}
             </p>
           ) : (
             cart.map((item) => (
@@ -152,11 +162,11 @@ function Menu() {
               >
                 <div>
                   <h4 className="font-bold text-[#4B2E24]">
-                    {item.name}
+                    {t(item.translationKey)}
                   </h4>
 
                   <p className="text-sm text-gray-500">
-                    ${item.price.toFixed(2)} each
+                    ${item.price.toFixed(2)} {t("each")}
                   </p>
                 </div>
 
@@ -188,7 +198,7 @@ function Menu() {
                   onClick={() => removeFromCart(item.id)}
                   className="text-red-600 hover:text-red-800 font-semibold"
                 >
-                  Remove
+                  {t("remove")}
                 </button>
               </div>
             ))
@@ -199,15 +209,15 @@ function Menu() {
       {/* Menu Header */}
       <div className="text-center mb-16">
         <p className="text-[#C58B55] uppercase tracking-[4px] mb-4">
-          Our Menu
+          {t("ourMenu")}
         </p>
 
         <h2 className="text-4xl md:text-5xl font-bold text-[#4B2E24]">
-          Discover Our Coffee
+          {t("discoverCoffee")}
         </h2>
 
         <p className="text-gray-500 mt-4">
-          Freshly brewed, perfectly served.
+          {t("freshlyBrewed")}
         </p>
       </div>
 
@@ -220,17 +230,17 @@ function Menu() {
           >
             <img
               src={product.image}
-              alt={product.name}
+              alt={t(product.translationKey)}
               className="w-full h-56 object-cover"
             />
 
             <div className="p-6">
               <h3 className="text-xl font-bold text-[#4B2E24]">
-                {product.name}
+                {t(product.translationKey)}
               </h3>
 
               <p className="text-gray-500 text-sm mt-2">
-                {product.description}
+                {t(`${product.translationKey}Description`)}
               </p>
 
               <div className="flex items-center justify-between mt-6">
@@ -242,7 +252,7 @@ function Menu() {
                   onClick={() => addToCart(product)}
                   className="bg-[#4B2E24] text-white px-4 py-2 rounded-full hover:bg-[#C58B55] transition"
                 >
-                  Add to Cart
+                  {t("addToCart")}
                 </button>
               </div>
             </div>
