@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "./LanguageSwitcher";
 
-function Navbar() {
+function Navbar({ darkMode, toggleDarkMode }) {
   const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -48,9 +48,16 @@ function Navbar() {
             </li>
           ))}
         </ul>
+       
 
         {/* Desktop Actions */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden md:flex items-center gap-3"> <button
+  onClick={toggleDarkMode}
+  className="text-2xl p-2 rounded-full hover:bg-[#C58B55]/20 transition"
+  aria-label="Toggle dark mode"
+>
+  {darkMode ? "☀️" : "🌙"}
+</button>
           <LanguageSwitcher />
 
           <a
