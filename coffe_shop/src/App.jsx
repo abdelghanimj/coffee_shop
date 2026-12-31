@@ -1,42 +1,70 @@
 
-import { useState, useEffect } from "react";
+import React, { useState } from 'react';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useNavigate,
+  Navigate
+} from 'react-router-dom';
 
-import About from "./about";
-import Hero from "./hero";
-import Menu from "./menu";
-import Navbar from "./Navbar";
+import HomePage from './homePage';
+import Login from './Login';
+import Admin from './Admin';
 
-function App() {
-  const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem("theme") === "dark";
-  });
+function AppContent() {
+  const [adminAuth, setAdminAuth] = useState(null);
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
-  }, [darkMode]);
+  const handleLogin = (credentials) => {
+    setAdminAuth(credentials);
+    navigate('/admin');
+  };
 
-  const toggleDarkMode = () => {
-    setDarkMode((previousMode) => !previousMode);
+  const handleLogout = () => {
+    setAdminAuth(null);
+    navigate('/');
   };
 
   return (
-    <>
-      <Navbar
-        darkMode={darkMode}
-        toggleDarkMode={toggleDarkMode}
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+
+      <Route
+        path="/login"
+        element={<Login onLogin={handleLogin} />}
       />
 
-      <Hero />
-      <About />
-      <Menu />
-    </>
+      <Route
+        path="/admin"
+        element={
+          adminAuth ? (
+            <>
+              <div className="flex justify-between p-4">
+                <button onClick={() => navigate('/')}>
+                  Back to Home
+                </button>
+
+                <button onClick={handleLogout}>
+                  Logout
+                </button>
+              </div>
+
+              <Admin auth={adminAuth} />
+            </>
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+    </Routes>
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
+    </BrowserRouter>
+  );
+}

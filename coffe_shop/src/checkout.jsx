@@ -5,8 +5,9 @@ function Checkout({ cart, total, onPlaceOrder }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (cart.length === 0) {
@@ -14,7 +15,57 @@ function Checkout({ cart, total, onPlaceOrder }) {
       return;
     }
 
-    onPlaceOrder({ name, phone, address });
+    try {
+      setLoading(true);
+
+      // Prepare order data
+      const order = {
+        customerName: name,
+        phone: phone,
+        address: address,
+        total: Number(total),
+        items: cart.map((item) => ({
+          productName: item.name,
+          price: Number(item.price),
+          quantity: Number(item.quantity),
+        })),
+      };
+
+      // Send order to Spring Boot
+      const response = await fetch(
+        "http://localhost:8080/api/orders",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(order),
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(
+          errorData.message || "Failed to create order"
+        );
+      }
+
+      const orderData = await response.json();
+
+      // Success
+      onPlaceOrder({
+        name,
+        phone,
+        address,
+        orderId: orderData.id,
+      });
+
+    } catch (error) {
+      console.error("Checkout error:", error);
+      alert(error.message || "Something went wrong!");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -37,7 +88,7 @@ function Checkout({ cart, total, onPlaceOrder }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full border border-gray-300 dark:border-[#5A4438] bg-white dark:bg-[#29211D] text-gray-900 dark:text-white p-3 rounded-lg outline-none focus:ring-2 focus:ring-[#C58B55] placeholder:text-gray-400 dark:placeholder:text-gray-500"
+              className="w-full border border-gray-300 dark:border-[#5A4438] bg-white dark:bg-[#29211D] text-gray-900 dark:text-white p-3 rounded-lg outline-none focus:ring-2 focus:ring-[#C58B55]"
               placeholder="Enter your name"
             />
           </div>
@@ -52,7 +103,7 @@ function Checkout({ cart, total, onPlaceOrder }) {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required
-              className="w-full border border-gray-300 dark:border-[#5A4438] bg-white dark:bg-[#29211D] text-gray-900 dark:text-white p-3 rounded-lg outline-none focus:ring-2 focus:ring-[#C58B55] placeholder:text-gray-400 dark:placeholder:text-gray-500"
+              className="w-full border border-gray-300 dark:border-[#5A4438] bg-white dark:bg-[#29211D] text-gray-900 dark:text-white p-3 rounded-lg outline-none focus:ring-2 focus:ring-[#C58B55]"
               placeholder="Enter your phone"
             />
           </div>
@@ -66,7 +117,7 @@ function Checkout({ cart, total, onPlaceOrder }) {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               required
-              className="w-full border border-gray-300 dark:border-[#5A4438] bg-white dark:bg-[#29211D] text-gray-900 dark:text-white p-3 rounded-lg outline-none focus:ring-2 focus:ring-[#C58B55] placeholder:text-gray-400 dark:placeholder:text-gray-500"
+              className="w-full border border-gray-300 dark:border-[#5A4438] bg-white dark:bg-[#29211D] text-gray-900 dark:text-white p-3 rounded-lg outline-none focus:ring-2 focus:ring-[#C58B55]"
               placeholder="Enter your address"
               rows="3"
             />
@@ -78,9 +129,10 @@ function Checkout({ cart, total, onPlaceOrder }) {
 
           <button
             type="submit"
-            className="w-full bg-[#4B2E24] dark:bg-[#C58B55] text-white py-3 rounded-full hover:bg-[#C58B55] dark:hover:bg-[#A96F3D] transition"
+            disabled={loading}
+            className="w-full bg-[#4B2E24] dark:bg-[#C58B55] text-white py-3 rounded-full hover:bg-[#C58B55] dark:hover:bg-[#A96F3D] transition disabled:opacity-50"
           >
-            Place Order
+            {loading ? "Placing Order..." : "Place Order"}
           </button>
 
         </form>
